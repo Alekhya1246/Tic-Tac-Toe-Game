@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tic Tac Toe game</title>
+   <style>
+         html,body{
+            height: 100%;
+            margin: 0px;
+        }
+        h1{
+            font-size: 4rem;
+            color: black;
+            position: relative;
+            z-index: 10;
+            text-shadow: 10px 2px 4px #f3f0ed;
+        }
+        body{
+            background-color :#03878c;
+            /* #562c2c */
+            text-align: center; 
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+        }
+        .container{
+            height: 70vh; /*70%of the screen */
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        .game{
+            height: 60vmin;  /*1% of  */
+            width: 60vmin;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5vmin;
+            position: relative;
+            z-index: 10;
+        }
+        .box{
+            height: 18vmin;
+            width: 18vmin;
+            border-radius: 1rem;
+            border: none;
+            box-shadow: 0 0 5rem rgb(45, 44, 44);
+            font-size: 2.5rem;
+            color: purple;
+            background-color: #fef9e7;
+        }
+        #reset{
+            padding: 1rem;
+            font-size: 1.25rem;
+            background-color:black ;
+            border-radius: 1rem;
+            color: white;
+            border: black;
+            z-index: 10;
+            position: relative;
+        }
+        .msgcontainer{
+            height: 100vmin;
+            font-size: 1.25rem;
+            justify-content: center;
+            align-items: center;
+            display: flex;
+            flex-direction: column;
+            gap: 3vmin;
+            background-color:#0b7504 ;
+        }
+        #msg{
+            color: rgb(68, 2, 68);
+            font-size: 4rem;
+            z-index: 10;
+            text-shadow: #562c2c;
+            position: relative;
+        }
+        #newgame{
+            background-color:rgb(47, 2, 47);
+            color: white;
+            border: none;
+            border-radius: 5rem;
+            padding: 9px;
+            z-index: 10;
+        }
+        .hide{
+            display: none;
+        }
+        @keyframes pop {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .animate {
+            animation: pop 0.3s ease-in-out;
+        }
+
+        /* background boxes */
+                .background-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 100%;
+        z-index: 0;
+        pointer-events: none;
+        }
+
+        .bg-box {
+        position: absolute;
+        height: 50px;
+        width: 50px;
+        background-color: white;
+        opacity: 0.5;
+        border-radius: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 24px;
+        color: black;
+        }
+
+
+   </style>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+</head>
+<body>
+    <div class="background-container"></div>
+    <div class="msgcontainer hide">
+        <p id="msg">Winner</p>
+        <button id="newgame">New Game</button>
+    </div>
+    <h1>Tic Tac Toe Game</h1>
+    <div class="container">
+        <div class="game">
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+            <button class="box"></button>
+        </div>
+    </div>
+    <button id="reset">Reset game!</button>
+<!--------------------------------------------------------------     JAVA SCRIPT    ---------------------------------------------------------------------->
+    <script>
+        let boxes=document.querySelectorAll(".box");
+        let resetbtn=document.querySelector("#reset");
+        let newgamebtn=document.querySelector("#newgame");
+        let msgcontainer=document.querySelector(".msgcontainer");
+        let msg=document.querySelector("#msg");
+        let c=1;
+        //to track the player x or o
+        let turno=true;
+        //store the winning patterns,to this use arrays actually we use 1d array ex: let a=["apple","banana","litchi"]  for 2d array a=[["apple","litchi"],["potato","tomato"]]but 2d is not used frequentlky
+        const winpattern=[
+            [0,1,2],[0,3,6],[0,4,8],[1,4,7],[2,5,8],[2,4,6],[3,4,5],[6,7,8],
+        ];
+        //to obtain the action x and o on the box we use event listeners for each box
+        boxes.forEach((box) =>{
+            box.addEventListener("click", () => {
+                console.log("box was clicked");
+                box.style.backgroundColor='#1e2b33';
+                if(turno){
+                    box.innerText="O";
+                    box.style.color='white';
+                    //box.style.backgroundColor='grren';
+                    turno=false;
+                }else{
+                    box.innerText="X";
+                    //box.style.backgroundColor='grren';
+                    box.style.color='white';
+                    turno=true;
+                }
+                box.disabled=true;
+                c=c+1;
+                        /// Add animation class
+                        box.classList.add("animate");
+                        
+                        // Remove animation class after animation ends so it can replay next time
+                        box.addEventListener("animationend", () => {
+                            box.classList.remove("animate");
+                        }, { once: true });
+                //to check the winner for every click on box
+                checkwinner();
+            });
+        });
+        //to check winner the condition is
+        const checkwinner=() => {
+            let winnerfound=false;
+            for(let pattern of winpattern){
+                let pos1=boxes[pattern[0]].innerText;
+                let pos2=boxes[pattern[1]].innerText;
+                let pos3=boxes[pattern[2]].innerText;
+                if(pos1!="" && pos2!="" && pos3!=""){
+                    if(pos1==pos2 && pos2==pos3){ //we can make console.log("winner ",pos2.innertext);
+                        winnerfound=true;
+                        showwinner(pos1);
+                        return;
+                    }
+                }
+            }
+            if(!winnerfound && c==9)  showwinner("Draw");
+        };
+        //disable all the boxes before start agme
+        const disableboxes= () => {
+            for(let box of boxes){
+                box.disabled=true;
+            }
+        }
+        //enable all the boxes after game completed
+        const enableboxes= () => {
+            for(let box of boxes){
+                box.disabled=false;
+                box.innerText="";
+                box.style.backgroundColor=' #fef9e7';
+            }
+        }
+        const showwinner = (winner) =>{
+            if(winner=="Draw")  msg.innerText=`Its a Draw`;
+            else msg.innerText=`⭐ Congratulations , Winner is ${winner} ⭐`;
+            msgcontainer.classList.remove("hide");
+            disableboxes();
+
+        }
+        //to reset or new game function is
+        const resetgame = () => {
+            turno=true;
+            c=0;
+            enableboxes();
+            msgcontainer.classList.add("hide");
+        };
+
+        newgame.addEventListener("click",resetgame);
+        resetbtn.addEventListener("click",resetgame);
+
+        //background boxes
+        const container = document.querySelector('.background-container');
+        const numBoxes = 25; // You can increase this number for more background boxes
+
+        for (let i = 0; i < numBoxes; i++) {
+            const box = document.createElement('div');
+            box.classList.add('bg-box');
+            box.innerText = Math.random() > 0.5 ? 'O' : 'X';
+
+            // Random position (anywhere on screen)
+            box.style.top = Math.random() * 100 + 'vh';
+            box.style.left = Math.random() * 100 + 'vw';
+
+            // Optional random rotation for diagonal/angled effect
+            const angle = Math.floor(Math.random() * 360);
+            box.style.transform = `rotate(${angle}deg)`;
+
+            container.appendChild(box);
+        }
+
+    </script>
+</body>
+</html>
